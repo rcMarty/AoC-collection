@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"log/slog"
 	"strings"
 	"testing"
@@ -108,5 +109,26 @@ o??v???y
 }
 
 func TestPerilousPierBonus(t *testing.T) {
+	rawInput := `rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r`
 
+	cleaned := bytes.ReplaceAll([]byte(rawInput), []byte("\n"), nil)
+	expected := 16 // e.g., "rrovbrgogryybvro"
+
+	got := SolvePerilousPierLine(cleaned)
+	if got != expected {
+		t.Errorf("SolvePerilousPierLine(%q) = %d; want %d", cleaned, got, expected)
+	}
 }

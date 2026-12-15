@@ -42,8 +42,8 @@ func SolvePerilousPier(inputRaw []string) int {
 	return sum
 }
 
-func SolvePerilousPierBonus(inputRaw []string) int {
-	return 0
+func SolvePerilousPierBonus(input []byte) int {
+	return SolvePerilousPierLine(input)
 }
 
 func main() {
@@ -57,9 +57,9 @@ func main() {
 	fmt.Println("Time elapsed: ", time.Since(startTime))
 
 	startTimeBonus := time.Now()
-	result += SolvePerilousPierBonus(lines)
+	resultBonus := SolvePerilousPierBonus(bytes.ReplaceAll(file, []byte("\n"), nil))
 
-	fmt.Printf("result %d\n", result)
+	fmt.Printf("result Bonus: %d\n", resultBonus)
 	fmt.Println("Time elapsed only for bonus: ", time.Since(startTimeBonus))
 	fmt.Println("Time elapsed: ", time.Since(startTime))
 }
