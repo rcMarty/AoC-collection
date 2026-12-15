@@ -9,15 +9,7 @@ import (
 	"time"
 )
 
-func Must[T any](val T, err error) T {
-	if err != nil {
-		panic(err)
-	}
-	return val
-}
-
 func SolvePerilousPierLine(input []byte) int {
-
 outer:
 	for L := 1; L < len(input); L++ {
 		pattern := bytes.Repeat([]byte{'?'}, L)
@@ -26,8 +18,7 @@ outer:
 			if char == '?' {
 				slog.Debug("'?' found in input, skipping", "input", input)
 				continue
-			}
-			if pattern[i%L] == '?' {
+			} else if pattern[i%L] == '?' {
 				pattern[i%L] = char
 			}
 
@@ -37,7 +28,6 @@ outer:
 				continue outer
 			}
 		}
-
 		return L
 	}
 	return len(input)
