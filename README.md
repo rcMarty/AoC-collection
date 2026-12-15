@@ -10,15 +10,15 @@ My personal solutions and notes for [Advent of Code](https://adventofcode.com/).
 
 | Year | Language | Progress | Stars | Notes & Solutions |
 | :--- | :--- | :--- | :---: | :--- |
-| **[2026](./2026/README.md)** | ![Go](https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white) | Day 4 *(in progress)* | ⭐ 8 / 24 | [View 2026](./AoC2026/readme.md) |
-| **[2024](./2024/README.md)** | ![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white) | Day 6 | ⭐ 11 / 50 | [View 2024](./AoC2024/readme.md) |
+| **[2026](./2026/readme.md)** | ![Go](https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white) | Day 4 *(in progress)* | ⭐ 8 / 24 | [View 2026](./AoC2026/readme.md) |
+| **[2024](./2024/readme.md)** | ![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white) | Day 6 | ⭐ 11 / 50 | [View 2024](./AoC2024/readme.md) |
 
 ## 📁 Repository Structure
 
 ```text
 .
-├── 2024/           # Rust solutions
-│   └── README.md
-├── 2026/           # Go solutions
-│   └── README.md
+├── AoC2024/           # Rust solutions
+│   └── readme.md
+├── AoC2026/           # Go solutions
+│   └── readme.md
 └── README.md
