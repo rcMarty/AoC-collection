@@ -276,7 +276,8 @@ func TestSquaresBonus(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := SolveFoggyForestBonus([]byte(tc.input))
+			got := SolveFoggyForest([]byte(tc.input))
+			got += SolveFoggyForestBonus([]byte(tc.input))
 
 			if got != tc.expected {
 				t.Errorf("got %d; want %d", got, tc.expected)

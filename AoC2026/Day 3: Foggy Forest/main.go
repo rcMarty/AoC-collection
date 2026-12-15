@@ -15,6 +15,10 @@ func (p Point) Add(other Point) Point {
 	return Point{p.X + other.X, p.Y + other.Y}
 }
 
+func (p Point) Rotate90() Point {
+	return Point{-p.Y, p.X}
+}
+
 func parseGrid(input []byte) (map[Point]byte, int, int) {
 	grid := make(map[Point]byte)
 	input2D := bytes.Split(input, []byte("\n"))
@@ -71,19 +75,18 @@ func SolveFoggyForestBonus(inputRaw []byte) int {
 			case '.':
 				continue
 			case '#':
-				for d := 1; d < xMax; d++ {
-					dia := currentPoint.Add(Point{d, d})
+				for dx := 1; dx < xMax; dx++ {
+					for dy := 1; dy < yMax; dy++ {
+						side := Point{dx, dy}
+						side90 := side.Rotate90()
 
-					if grid[dia] == '#' {
-
-						cornerX := currentPoint.Add(Point{d, 0})
-						cornerY := currentPoint.Add(Point{0, d})
-
-						if grid[cornerX] == '#' && grid[cornerY] == '#' {
+						p2 := currentPoint.Add(side)
+						p3 := p2.Add(side90)
+						p4 := currentPoint.Add(side90)
+						if grid[p2] == '#' && grid[p3] == '#' && grid[p4] == '#' {
 							rectCount++
 						}
 					}
-
 				}
 			}
 		}
@@ -102,9 +105,9 @@ func main() {
 	fmt.Println("Time elapsed: ", time.Since(startTime))
 
 	startTimeBonus := time.Now()
-	resultBonus := SolveFoggyForestBonus(file)
+	result += SolveFoggyForestBonus(file)
 
-	fmt.Printf("result %d\n", resultBonus)
+	fmt.Printf("result %d\n", result)
 	fmt.Println("Time elapsed only for bonus: ", time.Since(startTimeBonus))
 	fmt.Println("Time elapsed: ", time.Since(startTime))
 }
