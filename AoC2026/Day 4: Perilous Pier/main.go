@@ -14,10 +14,11 @@ outer:
 	for L := 1; L < len(input); L++ {
 		pattern := bytes.Repeat([]byte{'?'}, L)
 		slog.Debug("_________________________ L updated __________________", "L", L)
+	inner:
 		for i, char := range input {
 			if char == '?' {
 				slog.Debug("'?' found in input, skipping", "input", input)
-				continue
+				continue inner
 			} else if pattern[i%L] == '?' {
 				pattern[i%L] = char
 			}
