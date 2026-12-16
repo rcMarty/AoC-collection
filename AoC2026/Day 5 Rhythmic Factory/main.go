@@ -19,16 +19,6 @@ func Must[T any](val T, err error) T {
 
 type Transform func(int) int
 
-func Pipe(fns ...Transform) Transform {
-	return func(initial int) int {
-		val := initial
-		for _, fn := range fns {
-			val = fn(val)
-		}
-		return val
-	}
-}
-
 var (
 	reInstructions = regexp.MustCompile(`\[([^\[\]]*)\]`)
 	reNumber       = regexp.MustCompile(`^\d+$`)
@@ -55,13 +45,7 @@ func ParseInstruction(inst string) Transform {
 		}
 
 	case inst == "bksp":
-		return func(n int) int {
-			str := strconv.Itoa(n)
-			if len(str) <= 1 {
-				return 0
-			}
-			return Must(strconv.Atoi(str[:len(str)-1]))
-		}
+		return func(n int) int { return n / 10 }
 
 	case reNumber.MatchString(inst):
 		num := Must(strconv.Atoi(inst))
@@ -98,10 +82,9 @@ func ParseInstruction(inst string) Transform {
 }
 
 func ParseSequence(instructions []string) []Transform {
-	transforms := make([]Transform, 0, len(instructions))
-	for _, inst := range instructions {
-		fn := ParseInstruction(inst)
-		transforms = append(transforms, fn)
+	transforms := make([]Transform, len(instructions))
+	for i, inst := range instructions {
+		transforms[i] = ParseInstruction(inst)
 	}
 	return transforms
 }
@@ -116,43 +99,60 @@ func ParseInstructionsFromBytes(input []byte) []Transform {
 }
 
 func ApplyRhythmicFactorySequence(start int, sequence []string) int {
-	transforms := ParseSequence(sequence)
-	return Pipe(transforms...)(start)
+	val := start
+	for _, inst := range sequence {
+		val = ParseInstruction(inst)(val)
+	}
+	return val
 }
 
 func SolveRhythmicFactory(instructions []Transform) int {
-	uniqueNumbers := make(map[int]bool)
-
-	for _, inst := range instructions {
-		uniqueNumbers[Pipe(inst)(0)] = true
+	n := len(instructions)
+	if n == 0 {
+		return 0
 	}
-	for _, a := range instructions {
-		for _, b := range instructions {
-			uniqueNumbers[Pipe(a, b)(0)] = true
+
+	unique := make(map[int]bool, n*n)
+	var sum int
+	add := func(v int) {
+		if _, exists := unique[v]; !exists {
+			unique[v] = true
+			sum += v
 		}
 	}
-	for _, a := range instructions {
+
+	layer1 := make([]int, n)
+	for i, a := range instructions {
+		v1 := a(0)
+		layer1[i] = v1
+		add(v1)
+	}
+
+	for _, v1 := range layer1 {
 		for _, b := range instructions {
+			v2 := b(v1)
+			add(v2)
 			for _, c := range instructions {
-				uniqueNumbers[Pipe(a, b, c)(0)] = true
+				add(c(v2))
 			}
 		}
 	}
-	var sum int
-	for key, _ := range uniqueNumbers {
-		sum += key
-	}
+
 	return sum
 }
 
 func SolveRhythmicFactoryBonus(instructions []Transform, maxSteps int) int {
-	uniqueNumbers := make(map[int]bool)
-	currentLayer := map[int]bool{0: true}
+	var visited [10000]bool
+	currentLayer := make([]int, 0, 256)
+	nextLayer := make([]int, 0, 256)
+	currentLayer = append(currentLayer, 0)
+
+	var sum int
 
 	for step := 1; step <= maxSteps; step++ {
-		nextLayer := make(map[int]bool)
+		nextLayer = nextLayer[:0]
 
-		for val := range currentLayer {
+		for _, val := range currentLayer {
 			for _, inst := range instructions {
 				next := inst(val)
 
@@ -160,9 +160,10 @@ func SolveRhythmicFactoryBonus(instructions []Transform, maxSteps int) int {
 					continue
 				}
 
-				if next < 10000 {
-					nextLayer[next] = true
-					uniqueNumbers[next] = true
+				if next >= 0 && next < 10000 && !visited[next] {
+					visited[next] = true
+					nextLayer = append(nextLayer, next)
+					sum += next
 				}
 			}
 		}
@@ -170,13 +171,9 @@ func SolveRhythmicFactoryBonus(instructions []Transform, maxSteps int) int {
 		if len(nextLayer) == 0 {
 			break
 		}
-		currentLayer = nextLayer
+		currentLayer, nextLayer = nextLayer, currentLayer
 	}
 
-	var sum int
-	for key := range uniqueNumbers {
-		sum += key
-	}
 	return sum
 }
 
