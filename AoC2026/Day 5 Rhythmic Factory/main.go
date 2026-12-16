@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
 	"log/slog"
 	"os"
@@ -121,25 +120,77 @@ func ApplyRhythmicFactorySequence(start int, sequence []string) int {
 	return Pipe(transforms...)(start)
 }
 
-func SolveRhythmicFactory(buttons []string, maxPresses int) int {
-	return 0
+func SolveRhythmicFactory(instructions []Transform) int {
+	uniqueNumbers := make(map[int]bool)
+
+	for _, inst := range instructions {
+		uniqueNumbers[Pipe(inst)(0)] = true
+	}
+	for _, a := range instructions {
+		for _, b := range instructions {
+			uniqueNumbers[Pipe(a, b)(0)] = true
+		}
+	}
+	for _, a := range instructions {
+		for _, b := range instructions {
+			for _, c := range instructions {
+				uniqueNumbers[Pipe(a, b, c)(0)] = true
+			}
+		}
+	}
+	var sum int
+	for key, _ := range uniqueNumbers {
+		sum += key
+	}
+	return sum
 }
 
-func SolveRhythmicFactoryBonus(input []byte) int {
-	return -1
+func SolveRhythmicFactoryBonus(instructions []Transform, maxSteps int) int {
+	uniqueNumbers := make(map[int]bool)
+	currentLayer := map[int]bool{0: true}
+
+	for step := 1; step <= maxSteps; step++ {
+		nextLayer := make(map[int]bool)
+
+		for val := range currentLayer {
+			for _, inst := range instructions {
+				next := inst(val)
+
+				if val == 0 && next == 0 {
+					continue
+				}
+
+				if next < 10000 {
+					nextLayer[next] = true
+					uniqueNumbers[next] = true
+				}
+			}
+		}
+
+		if len(nextLayer) == 0 {
+			break
+		}
+		currentLayer = nextLayer
+	}
+
+	var sum int
+	for key := range uniqueNumbers {
+		sum += key
+	}
+	return sum
 }
 
 func main() {
 	startTime := time.Now()
 	file, _ := os.ReadFile("input.txt")
 
-	result := 0 //SolveRhythmicFactory()
+	result := SolveRhythmicFactory(ParseInstructionsFromBytes(file))
 
 	fmt.Printf("result %d\n", result)
 	fmt.Println("Time elapsed: ", time.Since(startTime))
 
 	startTimeBonus := time.Now()
-	resultBonus := SolveRhythmicFactoryBonus(bytes.ReplaceAll(file, []byte("\n"), nil))
+	resultBonus := SolveRhythmicFactoryBonus(ParseInstructionsFromBytes(file), 5000)
 
 	fmt.Printf("result Bonus: %d\n", resultBonus)
 	fmt.Println("Time elapsed only for bonus: ", time.Since(startTimeBonus))

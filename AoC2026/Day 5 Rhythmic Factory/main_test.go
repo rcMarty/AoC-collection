@@ -13,9 +13,20 @@ func TestSolveRhythmicFactory(t *testing.T) {
 	maxPresses := 3
 	expectedSum := 4268
 
-	got := SolveRhythmicFactory(buttons, maxPresses)
+	got := SolveRhythmicFactory(ParseSequence(buttons))
 	if got != expectedSum {
 		t.Errorf("SolveRhythmicFactory(%v, %d) = %d; want %d", buttons, maxPresses, got, expectedSum)
+	}
+}
+
+func TestSolveRhythmicFactoryBonus(t *testing.T) {
+	buttons := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+	expectedSum := 35332647
+	maxPresses := 5000
+
+	got := SolveRhythmicFactoryBonus(ParseSequence(buttons), maxPresses)
+	if got != expectedSum {
+		t.Errorf("SolveRhythmicFactoryBonus(%v, %d) = %d; want %d", buttons, maxPresses, got, expectedSum)
 	}
 }
 
